@@ -1,0 +1,81 @@
+---
+title: "Cocoa Farming and Road Accessibility in Ghana"
+subtitle: "A Monte Carlo Analysis of First-Order Spatial Intensity"
+author: "Luisa Stuhrmann"
+affiliation: "Georgetown University"
+date: "Fall 2026"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: fade
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Research question and motivation
+
+**Is mapped cocoa closer to major roads than climate and elevation predict?**
+
+![](../outputs/figures/ghana_cocoa_access_map.png){width=68%}
+
+- Primary hypothesis: first-order cocoa intensity varies with major-road distance.
+- Urban-centre distance is a secondary settlement proxy.
+
+# Study area and datasets
+
+## Ghana, 1 km grid
+
+- 240,294 eligible 1 km cells
+- 57,131 cocoa-positive cells
+- ETH Zurich cocoa map
+- WorldClim temperature, precipitation and elevation
+- Geofabrik roads, places and boundary
+
+::: {.fragment}
+**Distance is straight-line Euclidean distance in metres.**
+:::
+
+# Environmental baseline and Monte Carlo method
+
+![](../outputs/figures/ghana_environmental_cv_folds.png){width=48%}
+![](../outputs/figures/ghana_environmental_intensity_comparison.png){width=48%}
+
+- Binomial GAM for climate and elevation
+- Spatial cross-validation
+- Balanced alternative fold design
+- 999 fixed-count draws
+- No duplicate cells within each draw
+
+# Main results and geographic intensity
+
+![](../outputs/figures/ghana_simulation_distance_distributions.png){width=55%}
+
+- Observed major-road median: **11.96 km**
+- Balanced baseline median: see the manuscript
+- Lower-tail p-value resolution: **0.001**
+
+# Main results and geographic intensity
+
+![](../outputs/figures/ghana_quadrat_intervals.png){width=70%}
+
+- Broad southern and eastern cocoa concentrations remain.
+- Local quadrats depart from the environmental baseline.
+- Intervals are pointwise, not simultaneous.
+
+# Interpretation, limitations and next steps
+
+**The finding is a spatial association, not a causal road effect.**
+
+- Separates cocoa proximity from uniform or environmental baselines
+- Roads are not verified market access
+- Cocoa grid cells are mapped occupancy, not cultivation area
+- Source NaN and boundary uncertainty remain
+
+## Next steps
+
+1. Recheck source coverage and the national boundary.
+2. Add a land-cover mask.
+3. Use verified buyers and network travel time.

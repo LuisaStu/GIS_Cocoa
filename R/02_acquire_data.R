@@ -128,3 +128,29 @@ message(
   "Dimensions: ", terra::ncol(cocoa), " x ", terra::nrow(cocoa),
   "; file size: ", observed_size_bytes, " bytes."
 )
+
+independent_boundary_url <- paste0(
+  "https://www.geoboundaries.org/data/snapshots/",
+  "1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76",
+  "bc/gbOpen/GHA/ADM0/geoBoundaries-GHA-ADM0.geojson"
+)
+independent_boundary_path <- file.path(
+  raw_dir,
+  "ghana_geoboundaries_adm0.geojson"
+)
+if (!file.exists(independent_boundary_path)) {
+  gadm_zip <- file.path(raw_dir, "gadm41_GHA_0.json.zip")
+  gadm_response <- curl::curl_fetch_disk(
+    "https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_GHA_0.json.zip",
+    path = gadm_zip
+  )
+  if (gadm_response$status_code != 200) {
+    stop("Could not acquire an independent Ghana boundary.")
+  }
+  unzip(gadm_zip, exdir = raw_dir)
+  gadm_json <- file.path(raw_dir, "gadm41_GHA_0.json")
+  if (!file.exists(gadm_json)) {
+    stop("The GADM Ghana boundary archive did not contain the ADM0 JSON.")
+  }
+  file.copy(gadm_json, independent_boundary_path, overwrite = TRUE)
+}

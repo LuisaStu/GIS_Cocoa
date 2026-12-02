@@ -1,0 +1,11 @@
+---
+title: "Cocoa Farming and Road Accessibility in Ghana"
+subtitle: "A Monte Carlo Analysis of First-Order Spatial Intensity"
+---
+
+Luisa Stuhrmann  
+Georgetown University  
+PPOL 6805 / DSAN 6750: GIS for Spatial Data Science, Fall 2026
+
+[Read the manuscript](manuscript.qmd)  
+[Open the conference presentation](presentation.qmd)

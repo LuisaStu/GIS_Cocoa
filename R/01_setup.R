@@ -2,7 +2,13 @@
 # Project-level configuration and path setup for the Ghana cocoa-market-access project.
 
 
-project_root <- normalizePath(".")
+project_root_candidate <- normalizePath(".", mustWork = TRUE)
+if (basename(project_root_candidate) == "manuscript" &&
+    file.exists(file.path(project_root_candidate, "..", "R", "01_setup.R"))) {
+  project_root <- normalizePath(file.path(project_root_candidate, ".."))
+} else {
+  project_root <- project_root_candidate
+}
 raw_dir <- file.path(project_root, "data", "raw")
 processed_dir <- file.path(project_root, "data", "processed")
 outputs_dir <- file.path(project_root, "outputs")

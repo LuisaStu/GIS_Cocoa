@@ -12,7 +12,8 @@ if (!isTRUE(st_crs(candidate_points) == st_crs(2136))) {
 }
 candidate_data <- st_drop_geometry(candidate_points)
 required_candidate_fields <- c(
-  "cocoa_positive", "environmental_score", "environmental_score_40km"
+  "cocoa_positive", "environmental_score", "environmental_score_40km",
+  "environmental_score_balanced_20km"
 )
 if (!all(required_candidate_fields %in% names(candidate_data))) {
   stop("Ghana candidate grid is missing mapped outcomes or cross-fitted scores.")
@@ -43,15 +44,20 @@ fold_diagnostics <- read_csv(
   file.path(tables_dir, "ghana_environmental_cv_diagnostics.csv"),
   show_col_types = FALSE
 )
-performance_rows <- lapply(c(20000, 40000), function(block_size) {
-  score <- if (block_size == 20000) {
+performance_rows <- lapply(
+  c("spatial_block_20km", "spatial_block_40km", "balanced_block_20km"),
+  function(design) {
+  block_size <- if (design == "spatial_block_40km") 40000 else 20000
+  score <- if (design == "spatial_block_20km") {
     candidate_data$environmental_score
-  } else {
+  } else if (design == "spatial_block_40km") {
     candidate_data$environmental_score_40km
+  } else {
+    candidate_data$environmental_score_balanced_20km
   }
   observed <- as.integer(candidate_data$cocoa_positive)
   selected_folds <- fold_diagnostics[
-    fold_diagnostics$block_size_m == block_size,
+    fold_diagnostics$fold_design == design,
     ,
     drop = FALSE
   ]
@@ -60,6 +66,7 @@ performance_rows <- lapply(c(20000, 40000), function(block_size) {
   }
   clipped <- pmin(pmax(score, 1e-12), 1 - 1e-12)
   data.frame(
+    fold_design = design,
     block_size_m = block_size,
     pooled_oof_auc = auc_score(observed, score),
     pooled_oof_brier_score = mean((score - observed)^2),
@@ -137,6 +144,34 @@ save_opening_map <- function() {
   )
 }
 save_opening_map()
+
+if ("spatial_fold_balanced_20km" %in% names(candidate_points)) {
+  fold_plot_data <- st_drop_geometry(candidate_points)
+  fold_plot_data$fold <- factor(
+    fold_plot_data$spatial_fold_balanced_20km,
+    levels = sort(unique(fold_plot_data$spatial_fold_balanced_20km))
+  )
+  fold_map <- ggplot() +
+    geom_point(
+      data = subset(fold_plot_data, cocoa_positive),
+      aes(x = x, y = y, colour = fold),
+      size = 0.05,
+      alpha = 0.45
+    ) +
+    geom_sf(data = display_boundary, fill = NA, colour = "#555555", linewidth = 0.25) +
+    scale_colour_brewer(palette = "Dark2", name = "Balanced fold") +
+    coord_sf(datum = 2136) +
+    theme_void() +
+    theme(legend.position = "right")
+  ggsave(
+    file.path(figures_dir, "ghana_environmental_cv_folds.png"),
+    fold_map,
+    width = 7,
+    height = 7,
+    dpi = 250,
+    bg = "white"
+  )
+}
 
 cocoa_raster <- terra::rast(file.path(raw_dir, "cocoa_map_th_065.tif"))
 cocoa_extent <- as.vector(terra::ext(cocoa_raster))
@@ -242,10 +277,11 @@ intensity <- read_csv(
 model_names <- c(
   "spatial_block_20km_crossfit",
   "spatial_block_40km_crossfit",
+  "balanced_block_20km_crossfit",
   "in_sample_environmental",
   "uniform_region"
 )
-if (nrow(simulation_summary) != 8L ||
+if (nrow(simulation_summary) != 10L ||
     nrow(simulation_draws) != 999L * length(model_names) ||
     nrow(profile_draws) != 999L * length(model_names) * 5L * 2L ||
     nrow(intensity) != candidate_n ||
@@ -343,6 +379,7 @@ profile_summary$null_model <- factor(
   labels = c(
     "20 km cross-fit",
     "40 km cross-fit",
+    "Balanced 20 km cross-fit",
     "In-sample environmental",
     "Uniform region"
   )
@@ -413,6 +450,7 @@ draw_long$null_model <- factor(
   labels = c(
     "20 km cross-fit",
     "40 km cross-fit",
+    "Balanced 20 km cross-fit",
     "In-sample environmental",
     "Uniform region"
   )

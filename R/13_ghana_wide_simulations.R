@@ -14,6 +14,7 @@ if (!isTRUE(st_crs(candidate_points) == st_crs(2136))) {
 required_fields <- c(
   "x", "y",
   "cocoa_positive", "environmental_weight", "environmental_weight_40km",
+  "environmental_weight_balanced_20km",
   "mean_temp_c", "log_precip", "elevation_m",
   "nearest_major_road_distance_m", "nearest_town_distance_m"
 )
@@ -70,50 +71,44 @@ fold_diagnostics <- readr::read_csv(
   file.path(tables_dir, "ghana_environmental_cv_diagnostics.csv"),
   show_col_types = FALSE
 )
-crossfit_performance <- data.frame(
-  block_size_m = c(20000, 40000),
-  pooled_oof_auc = c(
-    auc_score(candidate_data$cocoa_positive, candidate_data$environmental_score),
-    auc_score(candidate_data$cocoa_positive, candidate_data$environmental_score_40km)
+performance_designs <- list(
+  spatial_block_20km = list(
+    block_size_m = 20000,
+    score = candidate_data$environmental_score
   ),
-  pooled_oof_brier_score = c(
-    mean((candidate_data$environmental_score - candidate_data$cocoa_positive)^2),
-    mean((candidate_data$environmental_score_40km - candidate_data$cocoa_positive)^2)
+  spatial_block_40km = list(
+    block_size_m = 40000,
+    score = candidate_data$environmental_score_40km
   ),
-  pooled_oof_log_loss = c(
-    -mean(
-      candidate_data$cocoa_positive *
-        log(pmax(candidate_data$environmental_score, 1e-12)) +
-        (1 - candidate_data$cocoa_positive) *
-        log1p(-pmin(candidate_data$environmental_score, 1 - 1e-12))
-    ),
-    -mean(
-      candidate_data$cocoa_positive *
-        log(pmax(candidate_data$environmental_score_40km, 1e-12)) +
-        (1 - candidate_data$cocoa_positive) *
-        log1p(-pmin(candidate_data$environmental_score_40km, 1 - 1e-12))
-    )
-  ),
-  mean_valid_fold_auc = vapply(c(20000, 40000), function(block_size) {
-    mean(
-      fold_diagnostics$heldout_auc[
-        fold_diagnostics$block_size_m == block_size
-      ],
-      na.rm = TRUE
-    )
-  }, numeric(1)),
-  folds_with_valid_auc = vapply(c(20000, 40000), function(block_size) {
-    sum(
-      is.finite(fold_diagnostics$heldout_auc) &
-        fold_diagnostics$block_size_m == block_size
-    )
-  }, integer(1)),
-  folds_without_positives = vapply(c(20000, 40000), function(block_size) {
-    sum(fold_diagnostics$block_size_m == block_size &
-          fold_diagnostics$heldout_positive_cells == 0L)
-  }, integer(1)),
-  stringsAsFactors = FALSE
+  balanced_block_20km = list(
+    block_size_m = 20000,
+    score = candidate_data$environmental_score_balanced_20km
+  )
 )
+crossfit_performance <- do.call(rbind, lapply(names(performance_designs), function(design) {
+  item <- performance_designs[[design]]
+  clipped <- pmin(pmax(item$score, 1e-12), 1 - 1e-12)
+  observed <- as.integer(candidate_data$cocoa_positive)
+  selected_folds <- fold_diagnostics[
+    fold_diagnostics$fold_design == design,
+    ,
+    drop = FALSE
+  ]
+  data.frame(
+    fold_design = design,
+    block_size_m = item$block_size_m,
+    pooled_oof_auc = auc_score(observed, item$score),
+    pooled_oof_brier_score = mean((item$score - observed)^2),
+    pooled_oof_log_loss = -mean(
+      observed * log(clipped) + (1 - observed) * log1p(-clipped)
+    ),
+    mean_valid_fold_auc = mean(selected_folds$heldout_auc, na.rm = TRUE),
+    folds_with_valid_auc = sum(is.finite(selected_folds$heldout_auc)),
+    folds_without_positives = sum(selected_folds$heldout_positive_cells == 0L),
+    mean_fold_brier_score = mean(selected_folds$heldout_brier_score),
+    stringsAsFactors = FALSE
+  )
+}))
 write_csv(
   crossfit_performance,
   file.path(tables_dir, "ghana_environmental_cv_summary.csv")
@@ -122,6 +117,7 @@ write_csv(
 weight_sets <- list(
   spatial_block_20km_crossfit = candidate_data$environmental_weight,
   spatial_block_40km_crossfit = candidate_data$environmental_weight_40km,
+  balanced_block_20km_crossfit = candidate_data$environmental_weight_balanced_20km,
   in_sample_environmental = in_sample_score / sum(in_sample_score)
 )
 for (model_name in names(weight_sets)) {

@@ -7,6 +7,7 @@
 - Use the 0.65-threshold ETH cocoa raster at a 1 km grid-cell-centre occupancy unit. Per project-owner instruction, interpret source NaN as no cocoa only within the source raster footprint. Exclude cells beyond that footprint rather than coding missing coverage as absence; report the spatial coverage limitation.
 - Retain only national grid-cell centres inside Ghana with cocoa-source coverage and complete BIO1, BIO12, and elevation values. Use BIO1, log-transformed BIO12, and elevation as GAM predictors, with five-fold spatial-block cross-fitting.
 - Use 20 km spatial blocks for the primary cross-fitted environmental null and 40 km blocks as a pre-specified block-size sensitivity. Keep the in-sample environmental GAM and region-uniform fixed-count null as comparisons.
+- Preserve the original 20 km and 40 km block designs. Add a balanced 20 km design that optimizes block allocation for cocoa-positive-count balance while retaining geographic separation.
 - Define the secondary urban-centre proxy as all Geofabrik `place=city`, `place=town`, and `place=national_capital` points inside the national boundary. It is not a verified cocoa-market inventory. Continue to exclude sparse marketplace POIs as a primary outcome.
 - Report median nearest-major-road distance as the primary statistic and median distance to the urban-centre proxy as a secondary statistic. Use 999 fixed-count, no-replacement simulations for each null and the corrected lower-tail Monte Carlo p-value.
 

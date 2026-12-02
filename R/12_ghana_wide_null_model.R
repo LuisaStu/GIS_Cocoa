@@ -42,6 +42,44 @@ if (!is.finite(ghana_area_km2) || ghana_area_km2 < 200000 || ghana_area_km2 > 28
   stop("The Ghana boundary has an implausible area: ", ghana_area_km2, " km^2.")
 }
 
+independent_boundary_path <- file.path(
+  raw_dir,
+  "ghana_geoboundaries_adm0.geojson"
+)
+if (file.exists(independent_boundary_path)) {
+  independent_boundary <- st_read(independent_boundary_path, quiet = TRUE)
+  independent_boundary <- st_make_valid(
+    st_union(st_transform(independent_boundary, national_crs))
+  )
+  independent_area_km2 <- as.numeric(units::set_units(
+    st_area(independent_boundary),
+    "km^2"
+  ))
+  overlap_area_km2 <- as.numeric(units::set_units(
+    st_area(st_intersection(ghana_union, independent_boundary)),
+    "km^2"
+  ))
+  symmetric_difference_km2 <- as.numeric(units::set_units(
+    st_area(st_sym_difference(ghana_union, independent_boundary)),
+    "km^2"
+  ))
+  boundary_comparison <- data.frame(
+    working_source = "Geofabrik Ghana OSM national administrative polygon",
+    independent_source = "geoBoundaries gbOpen GHA ADM0",
+    working_area_km2 = ghana_area_km2,
+    independent_area_km2 = independent_area_km2,
+    overlap_area_km2 = overlap_area_km2,
+    symmetric_difference_km2 = symmetric_difference_km2,
+    overlap_pct_working = 100 * overlap_area_km2 / ghana_area_km2,
+    overlap_pct_independent = 100 * overlap_area_km2 / independent_area_km2,
+    stringsAsFactors = FALSE
+  )
+  readr::write_csv(
+    boundary_comparison,
+    file.path(tables_dir, "ghana_boundary_comparison.csv")
+  )
+}
+
 candidate_path <- file.path(processed_dir, "ghana_1km_candidate_points.gpkg")
 cocoa_occupancy_path <- file.path(processed_dir, "ghana_1km_cocoa_occupancy.tif")
 grid_cache_path <- file.path(processed_dir, "ghana_1km_model_grid.rds")
@@ -304,12 +342,14 @@ fit_spatial_crossfit <- function(data, block_size_m, seed) {
       heldout_log_loss = -mean(
         heldout * log(clipped) + (1 - heldout) * log(1 - clipped)
       ),
+      fold_design = paste0("spatial_block_", block_size_m / 1000, "km"),
       stringsAsFactors = FALSE
     )
     terms <- as.data.frame(summary(model)$s.table)
     terms$term <- rownames(terms)
     terms$block_size_m <- block_size_m
     terms$spatial_fold <- fold
+    terms$fold_design <- paste0("spatial_block_", block_size_m / 1000, "km")
     rownames(terms) <- NULL
     fold_terms[[fold]] <- terms
     rm(model, training, testing)
@@ -327,6 +367,155 @@ fit_spatial_crossfit <- function(data, block_size_m, seed) {
 
 crossfit_20km <- fit_spatial_crossfit(candidate_data, block_sizes_m[[1]], fold_seed)
 crossfit_40km <- fit_spatial_crossfit(candidate_data, block_sizes_m[[2]], fold_seed)
+fit_balanced_spatial_crossfit <- function(data, block_size_m, seed) {
+  block_size_units <- block_size_m / gold_coast_foot_m
+  data$block_x <- floor(data$x / block_size_units)
+  data$block_y <- floor(data$y / block_size_units)
+  blocks <- aggregate(
+    list(
+      positive_cells = data$presence_response,
+      block_cells = rep(1L, nrow(data))
+    ),
+    by = list(block_x = data$block_x, block_y = data$block_y),
+    FUN = sum
+  )
+  blocks$centroid_x <- ave(data$x, data$block_x, data$block_y, FUN = mean)[
+    match(paste(blocks$block_x, blocks$block_y),
+          paste(data$block_x, data$block_y))
+  ]
+  blocks$centroid_y <- ave(data$y, data$block_x, data$block_y, FUN = mean)[
+    match(paste(blocks$block_x, blocks$block_y),
+          paste(data$block_x, data$block_y))
+  ]
+
+  set.seed(seed)
+  initial_features <- cbind(
+    scale(blocks$centroid_x),
+    scale(blocks$centroid_y),
+    3 * scale(blocks$positive_cells / blocks$block_cells)
+  )
+  clusters <- stats::kmeans(
+    initial_features,
+    centers = number_of_folds,
+    nstart = 50
+  )
+  blocks$spatial_fold <- clusters$cluster
+  block_key <- paste(blocks$block_x, blocks$block_y)
+  data$spatial_fold <- blocks$spatial_fold[
+    match(paste(data$block_x, data$block_y), block_key)
+  ]
+
+  coord_scale <- block_size_units
+  target_positive <- sum(blocks$positive_cells) / number_of_folds
+  fold_objective <- function(block_table) {
+    positives <- vapply(seq_len(number_of_folds), function(fold) {
+      sum(block_table$positive_cells[block_table$spatial_fold == fold])
+    }, numeric(1))
+    balance_loss <- 10000 * sum((positives - target_positive)^2) /
+      (target_positive^2)
+    spatial_loss <- sum(vapply(seq_len(number_of_folds), function(fold) {
+      selected <- block_table$spatial_fold == fold
+      if (sum(selected) < 2L) return(0)
+      cx <- mean(block_table$centroid_x[selected])
+      cy <- mean(block_table$centroid_y[selected])
+      sum(((block_table$centroid_x[selected] - cx) / coord_scale)^2 +
+            ((block_table$centroid_y[selected] - cy) / coord_scale)^2)
+    }, numeric(1)))
+    balance_loss + 0.02 * spatial_loss
+  }
+
+  for (iteration in seq_len(40)) {
+    current_objective <- fold_objective(blocks)
+    best_objective <- current_objective
+    best_move <- NULL
+    for (source_fold in seq_len(number_of_folds)) {
+      source_rows <- which(blocks$spatial_fold == source_fold)
+      if (length(source_rows) <= 1L) next
+      for (block_row in source_rows) {
+        for (target_fold in seq_len(number_of_folds)) {
+          if (target_fold == source_fold) next
+          trial <- blocks
+          trial$spatial_fold[block_row] <- target_fold
+          trial_objective <- fold_objective(trial)
+          if (trial_objective < best_objective - 1e-10) {
+            best_objective <- trial_objective
+            best_move <- c(block_row, target_fold)
+          }
+        }
+      }
+    }
+    if (is.null(best_move)) break
+    blocks$spatial_fold[best_move[[1]]] <- best_move[[2]]
+  }
+
+  data$spatial_fold <- blocks$spatial_fold[
+    match(paste(data$block_x, data$block_y), block_key)
+  ]
+  positive_by_fold <- vapply(seq_len(number_of_folds), function(fold) {
+    sum(data$presence_response[data$spatial_fold == fold])
+  }, integer(1))
+  if (any(positive_by_fold == 0L)) {
+    stop("Balanced spatial fold design still contains a fold with no cocoa positives.")
+  }
+
+  predictions <- rep(NA_real_, nrow(data))
+  fold_diagnostics <- vector("list", number_of_folds)
+  fold_terms <- vector("list", number_of_folds)
+  for (fold in seq_len(number_of_folds)) {
+    training <- data[data$spatial_fold != fold, , drop = FALSE]
+    testing_rows <- data$spatial_fold == fold
+    testing <- data[testing_rows, , drop = FALSE]
+    model <- mgcv::bam(
+      presence_response ~ s(mean_temp_c, k = 5) +
+        s(log_precip, k = 5) + s(elevation_m, k = 5),
+      data = training,
+      family = stats::binomial(),
+      method = "fREML",
+      select = TRUE,
+      discrete = TRUE,
+      nthreads = 2
+    )
+    fold_prediction <- as.numeric(stats::predict(model, testing, type = "response"))
+    predictions[testing_rows] <- fold_prediction
+    clipped <- pmin(pmax(fold_prediction, 1e-12), 1 - 1e-12)
+    heldout <- testing$presence_response
+    fold_diagnostics[[fold]] <- data.frame(
+      block_size_m = block_size_m,
+      spatial_fold = fold,
+      spatial_blocks = sum(blocks$spatial_fold == fold),
+      training_cells = nrow(training),
+      heldout_cells = nrow(testing),
+      heldout_positive_cells = sum(heldout == 1L),
+      heldout_negative_cells = sum(heldout == 0L),
+      heldout_auc = auc_score(heldout, fold_prediction),
+      heldout_brier_score = mean((fold_prediction - heldout)^2),
+      heldout_log_loss = -mean(
+        heldout * log(clipped) + (1 - heldout) * log(1 - clipped)
+      ),
+      fold_design = "balanced_block_20km",
+      stringsAsFactors = FALSE
+    )
+    terms <- as.data.frame(summary(model)$s.table)
+    terms$term <- rownames(terms)
+    terms$block_size_m <- block_size_m
+    terms$spatial_fold <- fold
+    terms$fold_design <- "balanced_block_20km"
+    rownames(terms) <- NULL
+    fold_terms[[fold]] <- terms
+  }
+  list(
+    predictions = predictions,
+    diagnostics = do.call(rbind, fold_diagnostics),
+    terms = do.call(rbind, fold_terms),
+    spatial_fold_by_cell = data$spatial_fold
+  )
+}
+
+crossfit_balanced_20km <- fit_balanced_spatial_crossfit(
+  candidate_data,
+  block_size_m = 20000,
+  seed = 20261119
+)
 candidate_data$environmental_score <- pmax(
   crossfit_20km$predictions,
   .Machine$double.eps
@@ -340,11 +529,22 @@ candidate_data$environmental_score_40km <- pmax(
 candidate_data$environmental_weight_40km <-
   candidate_data$environmental_score_40km /
   sum(candidate_data$environmental_score_40km)
+candidate_data$environmental_score_balanced_20km <- pmax(
+  crossfit_balanced_20km$predictions,
+  .Machine$double.eps
+)
+candidate_data$environmental_weight_balanced_20km <-
+  candidate_data$environmental_score_balanced_20km /
+  sum(candidate_data$environmental_score_balanced_20km)
+candidate_data$spatial_fold_balanced_20km <-
+  crossfit_balanced_20km$spatial_fold_by_cell
 if (any(!is.finite(candidate_data$environmental_weight)) ||
     any(candidate_data$environmental_weight <= 0) ||
     abs(sum(candidate_data$environmental_weight) - 1) > 1e-8 ||
     any(!is.finite(candidate_data$environmental_weight_40km)) ||
-    abs(sum(candidate_data$environmental_weight_40km) - 1) > 1e-8) {
+    abs(sum(candidate_data$environmental_weight_40km) - 1) > 1e-8 ||
+    any(!is.finite(candidate_data$environmental_weight_balanced_20km)) ||
+    abs(sum(candidate_data$environmental_weight_balanced_20km) - 1) > 1e-8) {
   stop("Ghana environmental simulation weights are invalid.")
 }
 
@@ -401,8 +601,16 @@ if (nrow(candidate_check) != nrow(candidate_points) ||
   stop("Ghana candidate GeoPackage read-back validation failed.")
 }
 
-diagnostics <- rbind(crossfit_20km$diagnostics, crossfit_40km$diagnostics)
-terms <- rbind(crossfit_20km$terms, crossfit_40km$terms)
+diagnostics <- rbind(
+  crossfit_20km$diagnostics,
+  crossfit_40km$diagnostics,
+  crossfit_balanced_20km$diagnostics
+)
+terms <- rbind(
+  crossfit_20km$terms,
+  crossfit_40km$terms,
+  crossfit_balanced_20km$terms
+)
 readr::write_csv(
   diagnostics,
   file.path(tables_dir, "ghana_environmental_cv_diagnostics.csv")
@@ -448,6 +656,16 @@ summary <- data.frame(
   ),
   crossfit_40km_mean_heldout_log_loss = mean(
     crossfit_40km$diagnostics$heldout_log_loss
+  ),
+  crossfit_balanced_20km_mean_heldout_auc = mean(
+    crossfit_balanced_20km$diagnostics$heldout_auc,
+    na.rm = TRUE
+  ),
+  crossfit_balanced_20km_mean_heldout_brier = mean(
+    crossfit_balanced_20km$diagnostics$heldout_brier_score
+  ),
+  crossfit_balanced_20km_mean_heldout_log_loss = mean(
+    crossfit_balanced_20km$diagnostics$heldout_log_loss
   ),
   observed_median_major_road_distance_m = median(
     candidate_points$nearest_major_road_distance_m[candidate_points$cocoa_positive]

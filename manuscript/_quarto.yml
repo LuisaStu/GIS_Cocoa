@@ -1,10 +1,15 @@
 project:
-  type: manuscript
-  title: "Cocoa Farming and Access to Markets in Ghana"
+  type: website
+  title: "Cocoa Farming and Road Accessibility in Ghana"
   output-dir: ../outputs
-
-manuscript:
-  article: manuscript.qmd
+website:
+  title: "Cocoa and Roads in Ghana"
+  navbar:
+    left:
+      - text: "Manuscript"
+        href: manuscript.qmd
+      - text: "Presentation"
+        href: presentation.qmd
 
 format:
   html:
