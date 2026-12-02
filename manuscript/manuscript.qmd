@@ -248,17 +248,7 @@ The balanced baseline median road distance was 13.608 km. This is 1.653 km longe
 
 The balanced urban-centre median was 29.042 km. It was 2.611 km longer than observed. This result is secondary.
 
-## Cocoa intensity across road-distance bands
-
-![Observed and simulated positive-cell shares across road-distance bands.](../outputs/figures/ghana_distance_binned_intensity.png){#fig-bands width=85%}
-
-Observed cocoa shares exceed the balanced baseline from 0–20 km. They fall below it beyond 20 km.
-
-The observed 0–5 km share was 34.4%. The balanced median was 31.3–31.9%. Beyond 50 km, observed share was 2.1%. The balanced median was 8.4%.
-
-The whole road profile was also tested. The observed standardized deviation was 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001.
-
-This check is exploratory. It is not a simultaneous test.
+The exploratory whole-road-profile check found an observed standardized deviation of 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001. This check is exploratory. It is not simultaneous inference.
 
 ## Geographic intensity
 
