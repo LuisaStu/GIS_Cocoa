@@ -4797,11 +4797,11 @@ window.Quarto = {
   <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
   <li><a href="#introduction-and-research-hypothesis" id="toc-introduction-and-research-hypothesis" class="nav-link" data-scroll-target="#introduction-and-research-hypothesis">Introduction and research hypothesis</a></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
-  <li><a href="#spatial-methodology" id="toc-spatial-methodology" class="nav-link" data-scroll-target="#spatial-methodology">Spatial methodology</a>
+  <li><a href="#how-i-made-the-comparison" id="toc-how-i-made-the-comparison" class="nav-link" data-scroll-target="#how-i-made-the-comparison">How I made the comparison</a>
   <ul class="collapse">
-  <li><a href="#environmental-baseline" id="toc-environmental-baseline" class="nav-link" data-scroll-target="#environmental-baseline">Environmental baseline</a></li>
-  <li><a href="#monte-carlo-simulations" id="toc-monte-carlo-simulations" class="nav-link" data-scroll-target="#monte-carlo-simulations">Monte Carlo simulations</a></li>
-  <li><a href="#first-order-intensity-and-inference" id="toc-first-order-intensity-and-inference" class="nav-link" data-scroll-target="#first-order-intensity-and-inference">First-order intensity and inference</a></li>
+  <li><a href="#a-climate-and-elevation-comparison" id="toc-a-climate-and-elevation-comparison" class="nav-link" data-scroll-target="#a-climate-and-elevation-comparison">A climate-and-elevation comparison</a></li>
+  <li><a href="#computer-generated-comparison-maps" id="toc-computer-generated-comparison-maps" class="nav-link" data-scroll-target="#computer-generated-comparison-maps">Computer-generated comparison maps</a></li>
+  <li><a href="#how-i-compare-cocoa-across-places" id="toc-how-i-compare-cocoa-across-places" class="nav-link" data-scroll-target="#how-i-compare-cocoa-across-places">How I compare cocoa across places</a></li>
   </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
   <ul class="collapse">
@@ -4854,7 +4854,7 @@ window.Quarto = {
 <div>
   <div class="abstract">
     <div class="block-title">Abstract</div>
-    <p>This study asks whether mapped cocoa in Ghana is closer to major roads than climate and elevation predict. The primary test uses road distance. The urban-centre test is secondary. It uses a 1 km national grid and 999 fixed-count simulations. The observed median road distance was 11.96 km. The balanced environmental median was 13.61 km. The results show spatial association. They do not show a road effect.</p>
+    <p>This study asks whether mapped cocoa in Ghana is closer to major roads than expected from climate and elevation. The observed cocoa cells were about 12 km from a major road at the median. In 999 computer-generated comparisons, the median was about 13.6 km. The result shows a location pattern. It does not show that roads caused cocoa farming.</p>
   </div>
 </div>
 
@@ -4864,16 +4864,16 @@ window.Quarto = {
 
 <section id="abstract" class="level1">
 <h1>Abstract</h1>
-<p>Mapped cocoa in Ghana was closer to major roads than the environmental baselines predicted. The observed median road distance was 11.96 km. The balanced baseline median was 13.61 km.</p>
-<p>The urban-centre comparison was secondary. Its observed median was 26.43 km. The balanced baseline median was 29.04 km.</p>
-<p>Fold-level model performance varied geographically. The environmental baseline is useful, but not equally reliable across Ghana.</p>
+<p>Mapped cocoa in Ghana was closer to major roads than climate and elevation alone predicted. The typical observed cocoa cell was 11.96 km from a major road. In the main comparison, the typical simulated cell was 13.61 km away.</p>
+<p>The secondary comparison looked at towns and cities. Observed cocoa cells were 26.43 km away at the median. Simulated cells were 29.04 km away.</p>
+<p>The climate-and-elevation model worked better in some parts of Ghana than others. Treat the results as an initial comparison, not a final answer.</p>
 </section>
 <section id="introduction-and-research-hypothesis" class="level1">
 <h1>Introduction and research hypothesis</h1>
-<p>Cocoa farming is spatially concentrated and economically important in Ghana <span class="citation" data-cites="kolavalli2017">(<a href="#ref-kolavalli2017" role="doc-biblioref">Kolavalli and Vigneri 2017</a>)</span>. Road transport affects how farmers move cocoa and access purchasers <span class="citation" data-cites="acheampong2018">(<a href="#ref-acheampong2018" role="doc-biblioref">Acheampong, Sayer, and Macgregor 2018</a>)</span>. These relationships do not establish that present roads caused cocoa expansion. Roads and cocoa production may have developed together, and historical infrastructure decisions may have reflected the same geography.</p>
-<p>The primary hypothesis is directional. Mapped cocoa-positive 1 km cells have a shorter median Euclidean distance to major roads than 999 fixed-count patterns generated under an environmental baseline. Major roads include motorway, trunk, primary and secondary OSM features.</p>
-<p>The urban-centre comparison is secondary. It uses cities, towns and national capitals only as settlement proxies <span class="citation" data-cites="geofabrik2026">(<a href="#ref-geofabrik2026" role="doc-biblioref">Geofabrik 2026</a>)</span>. It does not use verified cocoa purchasing points.</p>
-<p>This is a first-order intensity hypothesis. It asks how expected cocoa occupancy varies by location and by distance from roads. It does not use pairwise cocoa-cocoa clustering to add a second-order test <span class="citation" data-cites="baddeley2015">(<a href="#ref-baddeley2015" role="doc-biblioref">Baddeley, Rubak, and Turner 2015</a>)</span>.</p>
+<p>Cocoa farming is important to Ghana’s economy <span class="citation" data-cites="kolavalli2017">(<a href="#ref-kolavalli2017" role="doc-biblioref">Kolavalli and Vigneri 2017</a>)</span>. Roads can affect how farmers move cocoa <span class="citation" data-cites="acheampong2018">(<a href="#ref-acheampong2018" role="doc-biblioref">Acheampong, Sayer, and Macgregor 2018</a>)</span>. But this study cannot show that roads caused cocoa farming to grow. Roads and farms may have developed in the same places for other reasons.</p>
+<p>The main question is simple: are mapped cocoa locations closer to major roads than we would expect from climate and elevation alone? “Distance” here means the shortest straight line between a grid cell and a mapped road. Major roads include motorways, trunk roads, primary roads and secondary roads.</p>
+<p>I also compare cocoa locations with nearby towns and cities. This is a secondary check. Towns and cities are not the same as cocoa buyers. The data do not identify verified purchasing locations <span class="citation" data-cites="geofabrik2026">(<a href="#ref-geofabrik2026" role="doc-biblioref">Geofabrik 2026</a>)</span>.</p>
+<p>The study looks at where cocoa cells occur across Ghana. In spatial analysis, this is called a “first-order” question. It does not test whether cocoa cells cluster next to one another <span class="citation" data-cites="baddeley2015">(<a href="#ref-baddeley2015" role="doc-biblioref">Baddeley, Rubak, and Turner 2015</a>)</span>.</p>
 </section>
 <section id="data" class="level1">
 <h1>Data</h1>
@@ -4896,18 +4896,18 @@ window.Quarto = {
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The analysis uses 240,294 eligible 1 km cells and 57,131 mapped cocoa-positive cells. A positive grid cell means that the ETH binary cocoa raster marks cocoa somewhere in that 1 km cell. It does not measure cultivation area or household output <span class="citation" data-cites="kalischek2023cocoa">(<a href="#ref-kalischek2023cocoa" role="doc-biblioref">Kalischek et al. 2023</a>)</span>.</p>
-<p>The ETH threshold raster has a Float32 band in EPSG:4326 and uses NaN as nodata <span class="citation" data-cites="kalischek2024cocoamap">(<a href="#ref-kalischek2024cocoamap" role="doc-biblioref">Kalischek 2024</a>)</span>. The provider metadata does not establish whether every NaN means absence, cloud or another unknown condition. The project interprets NaN as no cocoa only within the source raster footprint and excludes cells outside that footprint. This assumption is explicit and remains uncertain.</p>
-<p>WorldClim supplies 1970–2000 annual mean temperature, annual precipitation and elevation <span class="citation" data-cites="fick2017worldclim">(<a href="#ref-fick2017worldclim" role="doc-biblioref">Fick and Hijmans 2017</a>)</span>. The Ghana OSM snapshot supplies roads, settlements and the working boundary <span class="citation" data-cites="OSMcopyright">(<a href="#ref-OSMcopyright" role="doc-biblioref">OpenStreetMap contributors 2026</a>)</span>. GADM 4.1 provides an independent national-boundary comparison.</p>
+<p>The study compares 240,294 eligible grid cells. Each cell covers about 1 km². Eligible cells are inside Ghana, covered by the cocoa map and have complete climate data. The cocoa map marks 57,131 cells as containing cocoa. A marked cell does not tell us how much of it is planted or how much cocoa it produces <span class="citation" data-cites="kalischek2023cocoa">(<a href="#ref-kalischek2023cocoa" role="doc-biblioref">Kalischek et al. 2023</a>)</span>.</p>
+<p>The cocoa map uses “NaN” for missing values <span class="citation" data-cites="kalischek2024cocoamap">(<a href="#ref-kalischek2024cocoamap" role="doc-biblioref">Kalischek 2024</a>)</span>. The source does not explain whether these gaps mean no cocoa or unknown coverage. I treat gaps as no mapped cocoa only inside the map’s covered area. I exclude areas outside it. This choice is uncertain.</p>
+<p>Climate and elevation data come from WorldClim <span class="citation" data-cites="fick2017worldclim">(<a href="#ref-fick2017worldclim" role="doc-biblioref">Fick and Hijmans 2017</a>)</span>. Roads, towns and the working Ghana boundary come from OpenStreetMap <span class="citation" data-cites="OSMcopyright">(<a href="#ref-OSMcopyright" role="doc-biblioref">OpenStreetMap contributors 2026</a>)</span>. I compare that boundary with a separate GADM boundary.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>boundary_table</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The working OSM boundary covers 251,021.5 km². GADM 4.1 covers 239,433.0 km². Their overlap is 238,761.9 km². This 12,930.7 km² symmetric difference is large enough to make the working boundary provisional. The independent comparison does not retroactively replace the original analysis.</p>
-<p>The analysis grid uses EPSG:2136, the Accra/Ghana National Grid. The grid is 1,000 metres in projected units. A conversion factor of 0.304799710181509 metres per Gold Coast foot reproduces metric distances. Areas are reported in square kilometres through the metres-based projected CRS.</p>
-<p>An independent land-cover mask is not yet included. OSM water features could remove obvious unsuitable areas, but a complete defensible mask would require a vetted global or national land-cover product. This remains a sensitivity and data-coverage limitation.</p>
+<p>The two boundaries do not match exactly. The OSM boundary covers 251,021.5 km². The GADM boundary covers 239,433.0 km². They overlap across 238,761.9 km². This difference is large, so I treat the OSM boundary as provisional.</p>
+<p>The map uses Ghana’s national grid so distances and areas can be measured consistently. The analysis converts its original map units to metres and square kilometres.</p>
+<p>The analysis does not yet exclude water or other unsuitable land with a land-cover map. This could affect the comparison.</p>
 <div id="fig-study" class="quarto-figure quarto-figure-center quarto-float anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-study-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -4919,11 +4919,11 @@ Figure 1: Ghana cocoa occupancy, major roads and urban centres.
 </figure>
 </div>
 </section>
-<section id="spatial-methodology" class="level1">
-<h1>Spatial methodology</h1>
-<section id="environmental-baseline" class="level2">
-<h2 class="anchored" data-anchor-id="environmental-baseline">Environmental baseline</h2>
-<p>The GAM uses temperature, log precipitation and elevation. Road and town distances are excluded.</p>
+<section id="how-i-made-the-comparison" class="level1">
+<h1>How I made the comparison</h1>
+<section id="a-climate-and-elevation-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="a-climate-and-elevation-comparison">A climate-and-elevation comparison</h2>
+<p>First, I use temperature, rainfall and elevation to estimate where cocoa is more likely to occur. The model does not use road or town distances. I then check whether cocoa is closer to roads than this climate-and-elevation comparison suggests.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -4946,8 +4946,9 @@ Figure 1: Ghana cocoa occupancy, major roads and urban centres.
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The original 20 km and 40 km block designs remain in the project. The 20 km design has 65.6% of positives in its weakest fold. Its weakest AUC is 0.463.</p>
-<p>The balanced design adjusts 20 km blocks for positive-count balance and spatial compactness. Every held-out fold now contains positive and negative cells.</p>
+<p>To check whether the model works across Ghana, I split the country into geographic groups. I fit it using some groups, then test it on a group it has not seen. This is called spatial cross-validation.</p>
+<p>The first 20 km split put 65.6% of cocoa cells in one group. In that group, the model did worse than a coin toss at ranking cocoa locations. Its AUC score was 0.463. A score of 0.5 means chance-level ranking. A score of 1 means perfect ranking.</p>
+<p>I kept the original 20 km and 40 km splits. I also made a more balanced 20 km split. Every group in the new split contains cocoa and non-cocoa cells.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -4962,7 +4963,7 @@ Figure 1: Ghana cocoa occupancy, major roads and urban centres.
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>cv_summary</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>Pooled OOF AUC is a broad ranking statistic. It can appear strong while one held-out region performs poorly. Fold-level AUC, Brier scores and calibration are therefore reported alongside pooled AUC.</p>
+<p>One overall score can hide poor results in a particular region. So I also report scores for each group. The Brier score measures how close predicted chances are to what happened; lower is better. Calibration checks whether events predicted to happen often do happen often.</p>
 <div id="fig-folds" class="quarto-figure quarto-figure-center quarto-float anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-folds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -4979,16 +4980,12 @@ Figure 2: Allocation of cocoa-positive cells across the balanced spatial-fold d
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">filter</span>(cv_diagnostics, fold_design <span class="sc">==</span> <span class="st">&quot;balanced_block_20km&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The balanced design has 5,817; 5,921; 25,834; 5,746; and 13,813 positives by fold. It is more balanced than the original design, although 25,834 positives remain 45.2% of the total. Five-fold AUC ranges from 0.478 to 0.998. The balanced design has mean held-out AUC 0.794 and pooled OOF Brier 0.0905.</p>
+<p>The new split spreads cocoa cells more evenly than before. One group still contains 25,834 of the 57,131 cells. Across the five groups, AUC ranges from 0.478 to 0.998. The model still works much better in some places than others.</p>
 </section>
-<section id="monte-carlo-simulations" class="level2">
-<h2 class="anchored" data-anchor-id="monte-carlo-simulations">Monte Carlo simulations</h2>
-<p>Let <span class="math inline">\(\mathcal C\)</span> be the 240,294 eligible grid-cell centres. The environmental score <span class="math inline">\(w_i\)</span> is normalized to inclusion probability,</p>
-<p><span class="math display">\[
-p_i=\frac{\hat Y_i}{\sum_{j\in\mathcal C}\hat Y_j}.
-\]</span></p>
-<p>The fitted probabilities and normalized weights are not the inclusion probabilities. The GAM supplies fitted sampling weights. The code normalizes those weights and draws fixed-count subsets. A weighted no-replacement key method produces 999 unique sets for each baseline.</p>
-<p>Every pattern contains exactly 57,131 distinct cells. This fixed count prevents overall cocoa prevalence from changing. Otherwise a pattern with more positive cells could be closer to roads only because it represents a larger occupied area.</p>
+<section id="computer-generated-comparison-maps" class="level2">
+<h2 class="anchored" data-anchor-id="computer-generated-comparison-maps">Computer-generated comparison maps</h2>
+<p>I used the model’s scores to make 999 alternative maps. A higher score makes a cell more likely to be chosen. It is a guide for choosing cells, not the final chance that any one cell will appear.</p>
+<p>Each map contains 57,131 different cells, matching the real map. Keeping the number the same means the comparison focuses on location. A cell cannot be chosen twice in one map.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -5014,16 +5011,17 @@ p_i=\frac{\hat Y_i}{\sum_{j\in\mathcal C}\hat Y_j}.
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>simulation_qa</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The 999 draws contain unique simulation identifiers and fixed positive counts. Inclusion-probability sums equal 57,131 over the candidate grid for each model, but this is a mean occurrence count across draws, not a fitted parameter.</p>
+<p>I checked that each comparison produced 999 maps. I also checked that every map had the right number of unique cells.</p>
 </section>
-<section id="first-order-intensity-and-inference" class="level2">
-<h2 class="anchored" data-anchor-id="first-order-intensity-and-inference">First-order intensity and inference</h2>
-<p>For road-distance band <span class="math inline">\(b\)</span>, the intensity estimate is</p>
+<section id="how-i-compare-cocoa-across-places" class="level2">
+<h2 class="anchored" data-anchor-id="how-i-compare-cocoa-across-places">How I compare cocoa across places</h2>
+<p>To compare places near and far from roads, I calculate the share of eligible cells marked as cocoa in each distance band. In simple terms:</p>
 <p><span class="math display">\[
-\hat\lambda_b=\frac{N_b}{A_b},
+\text{cocoa intensity}=
+\frac{\text{cocoa cells}}{\text{eligible area}}.
 \]</span></p>
-<p>where <span class="math inline">\(N_b\)</span> is the number of positive cell centres in the band and <span class="math inline">\(A_b\)</span> is the eligible area in square kilometres. The same estimator applies to each simulated pattern.</p>
-<p>Geographic quadrat intensity divides positive cell counts by eligible area within fixed 25 km grid squares. The median and percentile surfaces summarize 999 draws.</p>
+<p>This tells us how many cocoa cells there are for each square kilometre of eligible land. I calculate it the same way for every comparison map.</p>
+<p>I also divide Ghana into 25 km squares. I compare cocoa cells with the eligible area in each square. This shows where the model matches the map and where it does not.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -5035,18 +5033,15 @@ p_i=\frac{\hat Y_i}{\sum_{j\in\mathcal C}\hat Y_j}.
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The lower-tail Monte Carlo p-value is</p>
-<p><span class="math display">\[
-p=\frac{1+\#\{d^{*}\le d_{\mathrm{obs}}\}}{1000}.
-\]</span></p>
-<p>The p-value is conditional on the baseline and has resolution 0.001. Pointwise percentile intervals cover each road band or quadrat separately. They are not simultaneous inference intervals.</p>
+<p>The p-value tells us how often the comparison maps show a result at least as strong as the real map. With 999 maps, the smallest reportable value is 0.001.</p>
+<p>The shaded ranges cover one distance band or one square at a time. They do not measure uncertainty across the whole map at once.</p>
 </section>
 </section>
 <section id="results" class="level1">
 <h1>Results</h1>
 <section id="observed-and-simulated-median-distances" class="level2">
 <h2 class="anchored" data-anchor-id="observed-and-simulated-median-distances">Observed and simulated median distances</h2>
-<p>Observed median road distance was 11.955 km. Observed median urban-centre distance was 26.430 km.</p>
+<p>Half of the mapped cocoa cells were within 11.955 km of a major road. Half were within 26.430 km of a town or city.</p>
 <div id="fig-medians" class="quarto-figure quarto-figure-center quarto-float anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-medians-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -5068,9 +5063,10 @@ Figure 3: Observed and simulated median distances under five fixed-count baseli
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>The balanced baseline median road distance was 13.608 km. This is 1.653 km longer than observed. The p-value was 0.001.</p>
-<p>The balanced urban-centre median was 29.042 km. It was 2.611 km longer than observed. This result is secondary.</p>
-<p>The exploratory whole-road-profile check found an observed standardized deviation of 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001. This check is exploratory. It is not simultaneous inference.</p>
+<p>In the balanced comparison, half of the simulated cells were within 13.608 km of a road. That is 1.653 km farther than the observed median.</p>
+<p>The simulated median distance to a town or city was 29.042 km. That is 2.611 km farther than observed. This result is secondary.</p>
+<p>None of the 999 simulated maps had a road distance as short as the observed one. The smallest p-value this test can report is 0.001. This result depends on the model used to make the comparisons.</p>
+<p>I also compared the full pattern across five road-distance bands. The real map differed more from the model than any of the 999 simulated maps. This is an exploratory check, not a separate confirmation.</p>
 </section>
 <section id="geographic-intensity" class="level2">
 <h2 class="anchored" data-anchor-id="geographic-intensity">Geographic intensity</h2>
@@ -5084,7 +5080,7 @@ Figure 4: Observed and simulated median geographic intensity.
 </figcaption>
 </figure>
 </div>
-<p>The model reproduces the broad southern and eastern concentration. It is smoother than the observed map. The 25 km quadrats show remaining local differences.</p>
+<p>The model captures the broad cocoa concentration in southern and eastern Ghana. Its pattern is smoother than the real map. The 25 km squares show where local differences remain.</p>
 <div id="fig-quadrat" class="quarto-figure quarto-figure-center quarto-float anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-quadrat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -5095,37 +5091,37 @@ Figure 5: Quadrats outside the pointwise 95% Monte Carlo interval.
 </figcaption>
 </figure>
 </div>
-<p>The quadrat intervals are pointwise. They should guide follow-up data collection. They are not simultaneous significance regions.</p>
+<p>The shaded ranges describe each square separately. They do not prove that the whole map has significant differences. They can help identify places for follow-up.</p>
 </section>
 </section>
 <section id="model-evaluation-and-limitations" class="level1">
 <h1>Model evaluation and limitations</h1>
-<p>The balanced cross-fit improves positive-count balance. It does not remove predictive heterogeneity. Its weakest AUC is 0.478. Its strongest is 0.998.</p>
-<p>The 20 km and 40 km designs remain sensitivities. They show block-size effects and fold-level instability.</p>
+<p>The balanced split spreads cocoa cells more evenly across the test groups. It does not make model performance consistent. In one group, the model did little better than chance. In another, it ranked the cells very well.</p>
+<p>The original 20 km and 40 km splits are also kept for comparison. Their results show that the way we divide the country can affect how well the model works.</p>
 <p>The following limitations remain:</p>
 <ul>
-<li>The ETH raster does not document NaN semantics sufficiently. Unknown coverage cannot be assumed absent.</li>
-<li>The working Ghana boundary differs from GADM 4.1. The independent comparison is incomplete for boundary vintage and legal status.</li>
-<li>There is no vetted land-cover mask. Water and unsuitable land may remain eligible.</li>
-<li>WorldClim predicts coarse environmental conditions. The model does not include soil, crop disease, land tenure or infrastructure history.</li>
-<li>OSM roads and settlements reflect a later date than the cocoa imagery.</li>
-<li>Straight-line distance does not measure road quality or network travel time.</li>
-<li>Pointwise intervals and cross-validation uncertainty are not the same as causal uncertainty.</li>
+<li>The cocoa-map provider does not explain what all missing cells mean. Some may be unknown, not cocoa-free.</li>
+<li>The two Ghana boundary maps differ. The boundary used here needs further checking.</li>
+<li>The analysis does not yet exclude water or other unsuitable land.</li>
+<li>The model uses broad climate and elevation data. It does not include soil, disease, land ownership or road history.</li>
+<li>The road and town maps are newer than the cocoa map.</li>
+<li>Straight-line distance does not account for road conditions or travel time.</li>
+<li>These results describe patterns. They do not show that roads caused cocoa farming.</li>
 </ul>
-<p>All simulations preserve the fixed positive count. They are alternative locations under fitted weights.</p>
+<p>Each simulated map has the same number of cocoa cells as the real map. The model’s scores guide where those cells are placed.</p>
 </section>
 <section id="conclusion-and-research-roadmap" class="level1">
 <h1>Conclusion and research roadmap</h1>
-<p>Mapped cocoa was closer to major roads than five baselines predicted. The balanced median was 13.608 km. The observed median was 11.956 km.</p>
-<p>This is a first-order spatial association. It depends on the cocoa map, boundary and environmental model.</p>
-<p>The urban-centre result is secondary. It does not identify cocoa buyers or market access.</p>
-<p>The next steps are:</p>
+<p>Mapped cocoa was closer to major roads than the model’s comparisons predicted. The observed median was 11.956 km. The balanced comparison gave 13.608 km.</p>
+<p>This is a geographic pattern, not proof that roads caused cocoa farming. The result depends on the cocoa map, the Ghana boundary and the climate-and-elevation model.</p>
+<p>The town-and-city comparison is secondary. It does not show where cocoa buyers are or measure market access.</p>
+<p>Next, the project should:</p>
 <ol type="1">
-<li>Confirm ETH NaN semantics and run cocoa-presence and cocoa-absence sensitivity masks.</li>
-<li>Replace or reconcile the working boundary with an independently validated national and subnational boundary.</li>
-<li>Add a land-cover mask for water and unsuitable areas.</li>
-<li>Obtain verified cocoa purchaser locations and network road data aligned to the cocoa observation period.</li>
-<li>Compare calibrated environmental models using buffered, balanced spatial folds.</li>
+<li>Ask the cocoa-map provider what missing cells represent.</li>
+<li>Check the Ghana boundary against a trusted official map.</li>
+<li>Use a land-cover map to exclude water and unsuitable areas.</li>
+<li>Find verified cocoa buyers and measure travel along roads.</li>
+<li>Test the climate-and-elevation model with better-balanced geographic groups.</li>
 </ol>
 </section>
 <section id="references" class="level1">
