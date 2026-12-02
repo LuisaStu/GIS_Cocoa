@@ -555,38 +555,6 @@ ggsave(
   units = "in"
 )
 
-intensity$residual_20km <- intensity$observed_presence -
-  intensity$spatial_block_20km_crossfit_simulated_inclusion
-residual_plot <- ggplot(
-  intensity,
-  aes(x = x_m, y = y_m, fill = residual_20km)
-) +
-  geom_raster() +
-  scale_fill_gradient2(
-    low = "#2166AC",
-    mid = "white",
-    high = "#B2182B",
-    midpoint = 0,
-    limits = c(-1, 1),
-    name = "Observed -\nmean inclusion"
-  ) +
-  coord_equal() +
-  theme_minimal() +
-  labs(
-    title = "Observed occupancy minus 20 km environmental-null intensity",
-    subtitle = "Positive values mark cells mapped positive but rarely selected by the null.",
-    x = "Easting (m)",
-    y = "Northing (m)"
-  )
-ggsave(
-  file.path(figures_dir, "ghana_environmental_intensity_residual.png"),
-  plot = residual_plot,
-  dpi = 300,
-  width = 9,
-  height = 8,
-  units = "in"
-)
-
 message("National simulation QA and figures complete.")
 print(crossfit_performance)
 print(simulation_qa)

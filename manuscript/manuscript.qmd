@@ -8,12 +8,16 @@ date: "Fall 2026"
 course: "PPOL 6805 / DSAN 6750: GIS for Spatial Data Science"
 bibliography: ../references.bib
 abstract: |
-  This study asks whether mapped cocoa in Ghana occurs closer to major roads than a climate-and-elevation baseline predicts. The primary hypothesis concerns road-distance first-order intensity. Urban-centre proximity is a secondary comparison. The study uses a 1 km national grid and 999 fixed-count, no-replacement simulations for five baselines. The observed median road distance was 11.96 km. It was shorter than all environmental and uniform simulated medians. The alternative balanced spatial-fold baseline produced a median of 13.61 km. These results identify spatial association, not a causal road effect.
+  This study asks whether mapped cocoa in Ghana is closer to major roads than climate and elevation predict. The primary test uses road distance. The urban-centre test is secondary. It uses a 1 km national grid and 999 fixed-count simulations. The observed median road distance was 11.96 km. The balanced environmental median was 13.61 km. The results show spatial association. They do not show a road effect.
 ---
 
 # Abstract
 
-Mapped cocoa in Ghana was closer to major roads and urban-centre proxies than credible environmental baselines predicted. The primary result is a median major-road distance of 11.96 km compared with 13.61 km under the balanced 20 km spatial-fold baseline. The secondary urban-centre median was 26.43 km compared with 29.04 km. Fold-level model performance varies geographically. The analysis therefore reports the environmental baseline as uncertain rather than as a universal predictor.
+Mapped cocoa in Ghana was closer to major roads than the environmental baselines predicted. The observed median road distance was 11.96 km. The balanced baseline median was 13.61 km.
+
+The urban-centre comparison was secondary. Its observed median was 26.43 km. The balanced baseline median was 29.04 km.
+
+Fold-level model performance varied geographically. The environmental baseline is useful, but not equally reliable across Ghana.
 
 # Introduction and research hypothesis
 
@@ -32,6 +36,7 @@ This is a first-order intensity hypothesis. It asks how expected cocoa occupancy
 #| echo: true
 #| code-fold: true
 #| cache: true
+#| output: false
 source("../R/01_setup.R")
 summary_table <- readr::read_csv(
   file.path(tables_dir, "ghana_null_model_summary.csv"),
@@ -59,6 +64,7 @@ WorldClim supplies 1970–2000 annual mean temperature, annual precipitation and
 #| echo: true
 #| code-fold: true
 #| cache: true
+#| output: false
 boundary_table
 ```
 
@@ -74,17 +80,43 @@ An independent land-cover mask is not yet included. OSM water features could rem
 
 ## Environmental baseline
 
-The environmental GAM uses smooth terms for mean temperature, log annual precipitation and elevation. The road and town distances do not enter this model. A five-fold spatial cross-fit supplies held-out predictions.
+The GAM uses temperature, log precipitation and elevation. Road and town distances are excluded.
 
-The original 20 km and 40 km k-means block designs are preserved. The 20 km version had no positives in one fold and 65.6% of all positives in another. It also produced AUC 0.463 in the weakest evaluable fold.
+```{r}
+#| label: gam-example
+#| echo: true
+#| code-fold: true
+#| cache: true
+#| output: false
+candidate_points <- sf::st_read(
+  file.path(processed_dir, "ghana_1km_candidate_points.gpkg"),
+  quiet = TRUE
+)
+candidate_data <- sf::st_drop_geometry(candidate_points)
+candidate_data$presence_response <- as.integer(candidate_data$cocoa_positive)
+environmental_gam <- mgcv::bam(
+  presence_response ~
+    s(mean_temp_c, k = 5) +
+    s(log_precip, k = 5) +
+    s(elevation_m, k = 5),
+  data = candidate_data,
+  family = binomial(),
+  method = "fREML",
+  select = TRUE,
+  discrete = TRUE
+)
+```
 
-An alternative balanced 20 km design uses 20 km spatial blocks, then optimizes block assignment for positive-count balance and geographic compactness. It still uses held-out spatial blocks. It contains all five classes in every fold.
+The original 20 km and 40 km block designs remain in the project. The 20 km design has 65.6% of positives in its weakest fold. Its weakest AUC is 0.463.
+
+The balanced design adjusts 20 km blocks for positive-count balance and spatial compactness. Every held-out fold now contains positive and negative cells.
 
 ```{r}
 #| label: cv-evaluation
 #| echo: true
 #| code-fold: true
 #| cache: true
+#| output: false
 cv_summary <- readr::read_csv(
   file.path(tables_dir, "ghana_environmental_cv_summary.csv"),
   show_col_types = FALSE
@@ -105,6 +137,7 @@ Pooled OOF AUC is a broad ranking statistic. It can appear strong while one held
 #| echo: true
 #| code-fold: true
 #| cache: true
+#| output: false
 dplyr::filter(cv_diagnostics, fold_design == "balanced_block_20km")
 ```
 
@@ -123,10 +156,24 @@ The fitted probabilities and normalized weights are not the inclusion probabilit
 Every pattern contains exactly 57,131 distinct cells. This fixed count prevents overall cocoa prevalence from changing. Otherwise a pattern with more positive cells could be closer to roads only because it represents a larger occupied area.
 
 ```{r}
+#| label: weighted-simulation-example
+#| echo: true
+#| code-fold: true
+#| cache: true
+#| output: false
+weighted_sample <- function(probabilities, size) {
+  uniforms <- pmax(stats::runif(length(probabilities)), .Machine$double.xmin)
+  keys <- log(probabilities) - log(-log(uniforms))
+  order(keys, decreasing = TRUE)[seq_len(size)]
+}
+```
+
+```{r}
 #| label: simulation-summary
 #| echo: true
 #| code-fold: true
 #| cache: true
+#| output: false
 simulation_summary <- readr::read_csv(
   file.path(tables_dir, "ghana_simulation_summary.csv"),
   show_col_types = FALSE
@@ -153,6 +200,20 @@ where $N_b$ is the number of positive cell centres in the band and $A_b$ is the 
 
 Geographic quadrat intensity divides positive cell counts by eligible area within fixed 25 km grid squares. The median and percentile surfaces summarize 999 draws.
 
+```{r}
+#| label: intensity-example
+#| echo: true
+#| code-fold: true
+#| cache: true
+#| output: false
+road_intensity <- function(cocoa_positive, distance_m, eligible_area_km2, breaks_m) {
+  distance_band <- cut(distance_m, breaks = breaks_m, include.lowest = TRUE)
+  positive_count <- tapply(cocoa_positive, distance_band, sum)
+  eligible_count <- tapply(eligible_area_km2, distance_band, sum)
+  positive_count / eligible_count
+}
+```
+
 The lower-tail Monte Carlo p-value is
 
 $$
@@ -165,7 +226,7 @@ The p-value is conditional on the baseline and has resolution 0.001. Pointwise p
 
 ## Observed and simulated median distances
 
-The observed median major-road distance was 11.955 km. The observed urban-centre median was 26.430 km.
+Observed median road distance was 11.955 km. Observed median urban-centre distance was 26.430 km.
 
 ![Observed and simulated median distances under five fixed-count baselines.](../outputs/figures/ghana_simulation_distance_distributions.png){#fig-medians width=85%}
 
@@ -174,6 +235,7 @@ The observed median major-road distance was 11.955 km. The observed urban-centre
 #| echo: true
 #| code-fold: true
 #| cache: true
+#| output: false
 simulation_summary[c(
   "null_model", "statistic", "observed_median_m",
   "simulated_median_50pct",
@@ -182,40 +244,37 @@ simulation_summary[c(
 )]
 ```
 
-Under the balanced 20 km baseline, the simulated median major-road distance was 13.608 km. This is 1.653 km longer than observed. The corrected lower-tail p-value was 0.001. The road result remained present under the 20 km, 40 km and in-sample environmental baselines.
+The balanced baseline median road distance was 13.608 km. This is 1.653 km longer than observed. The p-value was 0.001.
 
-The balanced urban-centre median was 29.042 km, 2.611 km longer than observed. The urban result is secondary and does not establish market access.
+The balanced urban-centre median was 29.042 km. It was 2.611 km longer than observed. This result is secondary.
 
 ## Cocoa intensity across road-distance bands
 
-```{r}
-#| label: distance-band-figure
-#| echo: false
-```
-
 ![Observed and simulated positive-cell shares across road-distance bands.](../outputs/figures/ghana_distance_binned_intensity.png){#fig-bands width=85%}
 
-The road profile showed more mapped cocoa than the balanced baseline in the 0–5, 5–10 and 10–20 km bands. The observed share was 34.4% in the 0–5 km band, compared with a 31.3–31.9% simulated median under the balanced baseline. It fell to 2.1% beyond 50 km, compared with roughly 8.4% in the balanced simulation median.
+Observed cocoa shares exceed the balanced baseline from 0–20 km. They fall below it beyond 20 km.
 
-The full road profile was also compared in an exploratory whole-profile check. The observed standardized maximum deviation was 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001. This post hoc result is retained as exploratory. It is not a simultaneous test.
+The observed 0–5 km share was 34.4%. The balanced median was 31.3–31.9%. Beyond 50 km, observed share was 2.1%. The balanced median was 8.4%.
+
+The whole road profile was also tested. The observed standardized deviation was 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001.
+
+This check is exploratory. It is not a simultaneous test.
 
 ## Geographic intensity
 
 ![Observed and simulated median geographic intensity.](../outputs/figures/ghana_environmental_intensity_comparison.png){#fig-geographic width=85%}
 
-The environmental surface reproduced the broad southern and eastern concentration. It remained smooth in areas where the observed map contains gaps. The 25 km quadrat surface summarized remaining local deviations.
-
-![Observed cocoa intensity minus mean simulated inclusion.](../outputs/figures/ghana_environmental_intensity_residual.png){#fig-residual width=80%}
+The model reproduces the broad southern and eastern concentration. It is smoother than the observed map. The 25 km quadrats show remaining local differences.
 
 ![Quadrats outside the pointwise 95% Monte Carlo interval.](../outputs/figures/ghana_quadrat_intervals.png){#fig-quadrat width=80%}
 
-The quadrat intervals are pointwise. Their locations should guide follow-up data collection. They should not be interpreted as simultaneous spatial significance regions.
+The quadrat intervals are pointwise. They should guide follow-up data collection. They are not simultaneous significance regions.
 
 # Model evaluation and limitations
 
-The balanced cross-fit improves the positive-count and class-coverage balance. It does not eliminate predictive heterogeneity. Its weakest AUC is 0.478 and its strongest is 0.998.
+The balanced cross-fit improves positive-count balance. It does not remove predictive heterogeneity. Its weakest AUC is 0.478. Its strongest is 0.998.
 
-The original 20 km and 40 km designs remain useful sensitivities. They show the effect of block size and the instability of pooled and fold-level rankings. They are not silently replaced as the primary analysis.
+The 20 km and 40 km designs remain sensitivities. They show block-size effects and fold-level instability.
 
 The following limitations remain:
 
@@ -227,13 +286,15 @@ The following limitations remain:
 - Straight-line distance does not measure road quality or network travel time.
 - Pointwise intervals and cross-validation uncertainty are not the same as causal uncertainty.
 
-All Monte Carlo patterns preserve the fixed positive count. The simulations do not add new cocoa observations. They represent alternative locations under fitted sampling weights.
+All simulations preserve the fixed positive count. They are alternative locations under fitted weights.
 
 # Conclusion and research roadmap
 
-Mapped cocoa showed a shorter median distance to major roads than five environmental or uniform baselines predicted. The balanced environmental model gave a median 13.608 km, compared with 11.956 km observed. This is a provisional first-order spatial association conditional on the cocoa map, Ghana boundary and environmental model.
+Mapped cocoa was closer to major roads than five baselines predicted. The balanced median was 13.608 km. The observed median was 11.956 km.
 
-The urban-centre result is consistent but secondary. It does not identify cocoa buyers or actual market access.
+This is a first-order spatial association. It depends on the cocoa map, boundary and environmental model.
+
+The urban-centre result is secondary. It does not identify cocoa buyers or market access.
 
 The next steps are:
 
