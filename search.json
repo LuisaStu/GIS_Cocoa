@@ -53,20 +53,13 @@
     "href": "manuscript.html#observed-and-simulated-median-distances",
     "title": "Cocoa Farming and Road Accessibility in Ghana",
     "section": "Observed and simulated median distances",
-    "text": "Observed and simulated median distances\nObserved median road distance was 11.955 km. Observed median urban-centre distance was 26.430 km.\n\n\n\n\n\n\nFigure 3: Observed and simulated median distances under five fixed-count baselines.\n\n\n\n\n\nCode\nsimulation_summary[c(\n  \"null_model\", \"statistic\", \"observed_median_m\",\n  \"simulated_median_50pct\",\n  \"simulated_median_2_5pct\", \"simulated_median_97_5pct\",\n  \"lower_tail_monte_carlo_p\"\n)]\n\n\nThe balanced baseline median road distance was 13.608 km. This is 1.653 km longer than observed. The p-value was 0.001.\nThe balanced urban-centre median was 29.042 km. It was 2.611 km longer than observed. This result is secondary."
-  },
-  {
-    "objectID": "manuscript.html#cocoa-intensity-across-road-distance-bands",
-    "href": "manuscript.html#cocoa-intensity-across-road-distance-bands",
-    "title": "Cocoa Farming and Road Accessibility in Ghana",
-    "section": "Cocoa intensity across road-distance bands",
-    "text": "Cocoa intensity across road-distance bands\n\n\n\n\n\n\nFigure 4: Observed and simulated positive-cell shares across road-distance bands.\n\n\n\nObserved cocoa shares exceed the balanced baseline from 0–20 km. They fall below it beyond 20 km.\nThe observed 0–5 km share was 34.4%. The balanced median was 31.3–31.9%. Beyond 50 km, observed share was 2.1%. The balanced median was 8.4%.\nThe whole road profile was also tested. The observed standardized deviation was 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001.\nThis check is exploratory. It is not a simultaneous test."
+    "text": "Observed and simulated median distances\nObserved median road distance was 11.955 km. Observed median urban-centre distance was 26.430 km.\n\n\n\n\n\n\nFigure 3: Observed and simulated median distances under five fixed-count baselines.\n\n\n\n\n\nCode\nsimulation_summary[c(\n  \"null_model\", \"statistic\", \"observed_median_m\",\n  \"simulated_median_50pct\",\n  \"simulated_median_2_5pct\", \"simulated_median_97_5pct\",\n  \"lower_tail_monte_carlo_p\"\n)]\n\n\nThe balanced baseline median road distance was 13.608 km. This is 1.653 km longer than observed. The p-value was 0.001.\nThe balanced urban-centre median was 29.042 km. It was 2.611 km longer than observed. This result is secondary.\nThe exploratory whole-road-profile check found an observed standardized deviation of 27.685. The largest simulated deviation was 3.565. The rank p-value was 0.001. This check is exploratory. It is not simultaneous inference."
   },
   {
     "objectID": "manuscript.html#geographic-intensity",
     "href": "manuscript.html#geographic-intensity",
     "title": "Cocoa Farming and Road Accessibility in Ghana",
     "section": "Geographic intensity",
-    "text": "Geographic intensity\n\n\n\n\n\n\nFigure 5: Observed and simulated median geographic intensity.\n\n\n\nThe model reproduces the broad southern and eastern concentration. It is smoother than the observed map. The 25 km quadrats show remaining local differences.\n\n\n\n\n\n\nFigure 6: Quadrats outside the pointwise 95% Monte Carlo interval.\n\n\n\nThe quadrat intervals are pointwise. They should guide follow-up data collection. They are not simultaneous significance regions."
+    "text": "Geographic intensity\n\n\n\n\n\n\nFigure 4: Observed and simulated median geographic intensity.\n\n\n\nThe model reproduces the broad southern and eastern concentration. It is smoother than the observed map. The 25 km quadrats show remaining local differences.\n\n\n\n\n\n\nFigure 5: Quadrats outside the pointwise 95% Monte Carlo interval.\n\n\n\nThe quadrat intervals are pointwise. They should guide follow-up data collection. They are not simultaneous significance regions."
   }
 ]
