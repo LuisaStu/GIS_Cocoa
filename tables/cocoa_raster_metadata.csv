@@ -1,0 +1,2 @@
+provider,title,access_date,local_path,license,url,file_size_bytes,raster_crs,raster_width,raster_height,raster_bands,raster_datatype,raster_nodata,xmin,ymin,xmax,ymax
+ETH Zurich,Côte d'Ivoire and Ghana cocoa extent derived from Sentinel-2,2026-12-02,data/raw/cocoa_map_th_065.tif,CC BY 4.0,https://www.research-collection.ethz.ch/server/api/core/bitstreams/2956d638-81e9-4075-837c-5d2fd4820faf/content,119543698,EPSG:4326,108127,75223,1,FLT4S,NaN,-8.59923,4.36182,1.1916899999999995,11.17328

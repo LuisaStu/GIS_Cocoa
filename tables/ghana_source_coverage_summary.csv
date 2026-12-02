@@ -1,0 +1,2 @@
+boundary_area_km2,raster_bbox_intersection_km2,outside_raster_bbox_km2,raster_bbox_intersection_pct,outside_raster_bbox_pct,cocoa_raster_west_lon,cocoa_raster_east_lon,boundary_source
+251021.52605384763,250878.19463927834,143.33141456927638,99.94290074766793,0.057099252332060875,-8.59923,1.1916899999999995,Geofabrik Ghana OSM national administrative polygon
