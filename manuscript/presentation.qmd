@@ -21,8 +21,8 @@ execute:
 
 ![](../outputs/figures/ghana_cocoa_access_map.png){width=68%}
 
-- Primary hypothesis: first-order cocoa intensity varies with major-road distance.
-- Urban-centre distance is a secondary settlement proxy.
+- Main question: are mapped cocoa cells closer to major roads than climate and elevation would suggest?
+- Town and city distances are a secondary comparison.
 
 # Study area and datasets
 
@@ -35,44 +35,44 @@ execute:
 - Geofabrik roads, places and boundary
 
 ::: {.fragment}
-**Distance is straight-line Euclidean distance in metres.**
+**Distances are straight lines, not travel times.**
 :::
 
-# Environmental baseline and Monte Carlo method
+# Climate comparison and computer-generated maps
 
 ![](../outputs/figures/ghana_environmental_cv_folds.png){width=48%}
 ![](../outputs/figures/ghana_environmental_intensity_comparison.png){width=48%}
 
-- Binomial GAM for climate and elevation
-- Spatial cross-validation
-- Balanced alternative fold design
-- 999 fixed-count draws
-- No duplicate cells within each draw
+- Use climate and elevation to estimate likely cocoa locations.
+- Test the model in different parts of Ghana.
+- Make 999 comparison maps.
+- Keep the number of cocoa cells the same in every map.
+- Do not select any cell more than once in a map.
 
 # Main results and geographic intensity
 
 ![](../outputs/figures/ghana_simulation_distance_distributions.png){width=55%}
 
-- Observed major-road median: **11.96 km**
-- Balanced baseline median: see the manuscript
-- Lower-tail p-value resolution: **0.001**
+- Observed median road distance: **11.96 km**
+- Comparison-map median: **13.61 km**
+- No comparison map was as close as the real map.
 
 # Main results and geographic intensity
 
 ![](../outputs/figures/ghana_quadrat_intervals.png){width=70%}
 
-- Broad southern and eastern cocoa concentrations remain.
-- Local quadrats depart from the environmental baseline.
-- Intervals are pointwise, not simultaneous.
+- The model captures the broad southern and eastern cocoa areas.
+- Some 25 km squares differ from the model.
+- Shaded ranges describe each square separately.
 
 # Interpretation, limitations and next steps
 
 **The finding is a spatial association, not a causal road effect.**
 
-- Separates cocoa proximity from uniform or environmental baselines
-- Roads are not verified market access
-- Cocoa grid cells are mapped occupancy, not cultivation area
-- Source NaN and boundary uncertainty remain
+- The study finds a location pattern. It does not show that roads caused it.
+- Road distance is not the same as access to buyers.
+- A cocoa cell does not measure planted area.
+- Missing map cells and Ghana’s boundary remain uncertain.
 
 ## Next steps
 
